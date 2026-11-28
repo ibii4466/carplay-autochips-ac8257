@@ -1,0 +1,8 @@
+# build output (the APK goes on the Releases page instead)
+app/build/
+*.apk
+*.idsig
+# never publish these: they identify a unit or sign the app
+backup/
+*.keystore
+*.jks
