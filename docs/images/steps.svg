@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="230" rx="16" fill="#f6f8fa"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <g font-size="15" fill="#1f2328" text-anchor="middle">
+    <rect x="20" y="40" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="120" cy="40" r="20" fill="#0969da"/>
+    <text x="120" y="46" fill="#ffffff" font-size="18" font-weight="700">1</text>
+    <text x="120" y="95" font-weight="700">On the head unit</text>
+    <text x="120" y="122">Turn on</text>
+    <text x="120" y="142">USB debugging</text>
+    <text x="120" y="168" fill="#57606a" font-size="13">and note its IP address</text>
+
+    <rect x="260" y="40" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="360" cy="40" r="20" fill="#0969da"/>
+    <text x="360" y="46" fill="#ffffff" font-size="18" font-weight="700">2</text>
+    <text x="360" y="95" font-weight="700">On your computer</text>
+    <text x="360" y="122">Download this repo</text>
+    <text x="360" y="142">and open it in Claude</text>
+    <text x="360" y="168" fill="#57606a" font-size="13">same Wi-Fi as the car</text>
+
+    <rect x="500" y="40" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="600" cy="40" r="20" fill="#0969da"/>
+    <text x="600" y="46" fill="#ffffff" font-size="18" font-weight="700">3</text>
+    <text x="600" y="95" font-weight="700">Ask Claude</text>
+    <text x="600" y="122">"Enable CarPlay on</text>
+    <text x="600" y="142">my head unit"</text>
+    <text x="600" y="168" fill="#57606a" font-size="13">say yes to each change</text>
+
+    <rect x="740" y="40" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="840" cy="40" r="20" fill="#1a7f37"/>
+    <text x="840" y="46" fill="#ffffff" font-size="18" font-weight="700">4</text>
+    <text x="840" y="95" font-weight="700">In the car</text>
+    <text x="840" y="122">Plug in the iPhone</text>
+    <text x="840" y="142">CarPlay opens</text>
+    <text x="840" y="168" fill="#57606a" font-size="13">use the CarPlay USB port</text>
+  </g>
+  <g stroke="#57606a" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="222" y1="115" x2="256" y2="115"/>
+    <line x1="462" y1="115" x2="496" y2="115"/>
+    <line x1="702" y1="115" x2="736" y2="115"/>
+  </g>
+</svg>
