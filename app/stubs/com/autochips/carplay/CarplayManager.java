@@ -28,4 +28,5 @@ public class CarplayManager {
     public int setNightMode(boolean night) { throw new RuntimeException("stub"); }
     public int setOemIconLabel(String label) { throw new RuntimeException("stub"); }
     public boolean isEnabled() { throw new RuntimeException("stub"); }
+    public int enable() { throw new RuntimeException("stub"); }
 }

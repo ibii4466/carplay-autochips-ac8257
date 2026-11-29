@@ -267,6 +267,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Vi
             return true;
         }
         wasDisconnected = true;
+        Watcher.ensureEnabled(cp);
         boolean onUsb = phoneOnUsb();
         long now = System.currentTimeMillis();
         if (!onUsb) phoneSeenSince = 0;

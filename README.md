@@ -77,6 +77,9 @@ What happens next:
 
 If the head unit shows **"Allow USB debugging?"**, tick **Always allow** and press **OK**.
 
+Already did this before and CarPlay stopped working? Ask the same thing again. It's safe to repeat,
+and Claude only changes what's missing.
+
 ---
 
 ## Step 5: Plug in your iPhone
@@ -96,6 +99,8 @@ doesn't need it, and leaving it on lets anyone on your Wi-Fi control the head un
 
 - **Start the car → plug in the iPhone → tap the CarPlay icon** if it doesn't open by itself.
   The head unit "sleeps" when the car is off and closes the app, so one tap is often needed.
+  The head unit also switches CarPlay off while it sleeps and sometimes forgets to switch it back on.
+  The CarPlay app (v1.1 and later) switches it back on by itself, so just give it a few seconds.
 - **Steering wheel:** next/previous change the song, and volume works as normal.
 - **Night mode:** CarPlay turns dark after sunset by itself.
 - **"Home" icon in CarPlay:** takes you back to the head unit's own screens.
@@ -114,9 +119,19 @@ doesn't need it, and leaving it on lets anyone on your Wi-Fi control the head un
 ## Problems and fixes
 
 **The most useful fixes:**
-1. **iPhone charges but CarPlay never starts:** plug the iPhone into the **other** USB port for
+1. **Use the latest CarPlay.apk** from [Releases](../../releases). It fixes the most common problem
+   by itself (CarPlay left switched off after the car sleeps).
+2. **iPhone charges but CarPlay never starts:** plug the iPhone into the **other** USB port for
    **5 seconds**, then back into the CarPlay port.
-2. **Anything else stuck:** open the CarPlay app and tap **Restart unit**.
+3. **Anything else stuck:** open the CarPlay app and tap **Restart unit**.
+
+**Known head unit bug (firmware, can't be fixed by this guide):** sometimes the head unit
+**restarts by itself right after you plug the iPhone in**. This is a crash in the head unit's own USB
+software, which happens when the iPhone is switched into CarPlay mode while the USB port is still
+setting the phone up. The same bug causes "iPhone charges but nothing happens". It's harmless: wait for
+the restart, and CarPlay comes back. To make it rarer, use a **short, good cable** (original Apple or
+MFi) and plug it in **firmly in one go**. If it happens often, ask the seller for a firmware update
+and tell them: *kernel crash in `roleswicth_cmd_store` / `usb_control_msg` when an iPhone is plugged in*.
 
 ### While checking or setting up
 
@@ -132,12 +147,17 @@ doesn't need it, and leaving it on lets anyone on your Wi-Fi control the head un
 | Claude: `com.autochips.carplay` missing | Usually an Android 11 version of the unit | Not eligible for this method. See the [original project](https://github.com/riazosama/headunit-carplay#android-11-units-no-stock-receiver) |
 | Windows: `adb` or `gh` "is not recognized" | The terminal was opened before installing | Close the terminal and open a new one |
 | Windows: download/clone fails with "too long" | Folder path too long | Unzip into a short folder, like `C:\carplay` |
+| App install fails: `INSTALL_FAILED_VERIFICATION_FAILURE` | Google Play Protect couldn't finish its scan (often a slow internet connection) | Just install again. It usually works the second time |
+| Claude: "device offline" | The head unit went to sleep, restarted, or left the Wi-Fi | Keep the car on and the screen awake, then reconnect. Check the IP, it can change |
 
 ### When using CarPlay
 
 | Problem | Why | Fix |
 |---|---|---|
-| iPhone charges but nothing happens | The iPhone got stuck after the cable moved, or it's a charge-only cable | **Other USB port for 5 seconds, then back**. Try an original Apple cable. Unlock the iPhone |
+| iPhone charges but nothing happens | The head unit's USB bug (see above) left the iPhone stuck, or it's a charge-only cable | **Other USB port for 5 seconds, then back**. Try an original Apple cable. Unlock the iPhone |
+| "iPhone detected. Starting CarPlay..." but nothing starts | The head unit switched CarPlay off while sleeping and didn't switch it back on | Update to the latest **CarPlay.apk**, which switches it back on by itself. Older app: ask Claude *"CarPlay is switched off, switch it back on"* |
+| Head unit restarts by itself when you plug in the iPhone | Firmware bug in the head unit (see above) | Wait for it to start again. Short good cable, plugged in firmly. Ask the seller for a firmware update |
+| CarPlay stopped working and the CarPlay app is gone from the head unit | The head unit was reset (by a firmware update or a factory reset) | Do step 4 again. The backup and all the steps are safe to repeat |
 | Only music/iPod mode, no CarPlay | iPhone is in the wrong USB port | Use the CarPlay port (step 5) |
 | CarPlay doesn't open after starting the car | The head unit's sleep closed the app | Tap the **CarPlay** icon |
 | Black screen when CarPlay opens | The video wasn't ready yet | Wait 3 seconds. If it's still black, press Home and tap CarPlay again |
@@ -204,7 +224,7 @@ adb shell "dumpsys carplay_manager | head -6"     # enabled: true, state: ON
 
 **Install the app** (download CarPlay.apk from Releases):
 ```bash
-adb install CarPlay.apk
+adb install -r CarPlay.apk      # INSTALL_FAILED_VERIFICATION_FAILURE: Play Protect, just run it again
 adb shell pm grant app.carplayscreen android.permission.READ_LOGS
 adb shell pm grant app.carplayscreen android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant app.carplayscreen android.permission.WRITE_EXTERNAL_STORAGE
@@ -217,6 +237,17 @@ adb shell "service call carplay_manager 5 s16 com.android.shell; sleep 5; sed -i
 
 **Which USB port:** plug the iPhone in and run `adb shell lsusb`. The CarPlay port shows the iPhone
 (`05ac:...`) on **Bus 001**. A port behind a hub (`1a40:0101`) can't do CarPlay.
+
+**Troubleshooting (read-only):**
+
+| Check | Command | What it means |
+|---|---|---|
+| CarPlay switched on? | `adb shell "dumpsys carplay_manager \| head -12"` | `enabled: false` with `Disabled due to QUICKBOOT` = switched off by the car's sleep. App v1.1 fixes it, or run the `service call carplay_manager 3` line above |
+| iPhone authenticated? | `adb logcat -d \| grep Authentificate` | `Authentificate Success` = cable, port and Apple chip are fine |
+| CarPlay screen started? | `adb logcat -d \| grep "Screen stream started"` | present = the CarPlay session came up |
+| Why did it restart? | `adb shell getprop sys.boot.reason` | `kernel_panic` = the USB firmware bug. Details: `adb shell cat /sys/fs/pstore/console-ramoops` (look for `roleswicth_cmd_store`) |
+
+The many `avc: denied ... p.carplayscreen` lines in the log are harmless (SELinux is permissive on these units).
 
 **Undo:**
 ```bash
@@ -252,6 +283,9 @@ Sign with your own debug key, and never commit a keystore.
   It also catches steering-wheel next/previous and passes them to the iPhone.
 - Night mode uses the sun's position at the car's GPS location. **Restart unit** works because
   these head units allow apps to request a reboot.
+- The head unit switches CarPlay off for every sleep (car off) and doesn't always switch it back on.
+  The app calls `CarplayManager.enable()` when the car starts, after a reboot, and while its screen is
+  open without a phone, so CarPlay is always on when you need it.
 - Tested on a BWIC "A100" (Autochips AC8257, Android 9).
 </details>
 

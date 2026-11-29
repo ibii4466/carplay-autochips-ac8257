@@ -72,6 +72,7 @@ public class Watcher extends Service implements CarplayManager.CarplayCallback {
                 .setActions(PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS)
                 .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .build());
+        ensureEnabled(cp);
         // The boot broadcast reaches this app ~45 s after boot, often after the iPhone has already
         // connected, so the connected callback was missed: open CarPlay now if a phone is there.
         List<?> devices = cp == null ? null : cp.getConnectedDevices();
@@ -128,7 +129,10 @@ public class Watcher extends Service implements CarplayManager.CarplayCallback {
             opened = false;
             for (long delay : new long[] {2000, 6000, 12000, 20000}) {
                 handler.postDelayed(new Runnable() {
-                    @Override public void run() { openIfConnected(); }
+                    @Override public void run() {
+                        ensureEnabled(cp);
+                        openIfConnected();
+                    }
                 }, delay);
             }
         }
@@ -143,6 +147,20 @@ public class Watcher extends Service implements CarplayManager.CarplayCallback {
         opened = true;
         show();
         claimMediaButtons();
+    }
+
+    /**
+     * Switches CarPlay back on if it's off. The unit switches it off for every quick boot (car off)
+     * and doesn't always switch it back on at power-on; the iPhone then authenticates but only
+     * gets music mode (seen 2026-11-29). Only called while the unit is awake, so it doesn't fight
+     * the quick-boot switch-off.
+     */
+    static void ensureEnabled(CarplayManager cp) {
+        try {
+            if (cp != null && !cp.isEnabled()) Log.i(TAG, "CarPlay was off, enable -> " + cp.enable());
+        } catch (RuntimeException e) {
+            Log.w(TAG, "enable failed", e); // CarPlay service restarting
+        }
     }
 
     @Override
